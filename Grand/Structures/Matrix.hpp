@@ -5,7 +5,9 @@
 #include <ostream>
 #include "../Utils.hpp"  // brings constexpr int dynamic = -1
 namespace Grand {
-template<typename M> concept MatrixType = requires(M A) { A.rows(); A.cols(); A[0, 0]; };   
+template<typename M> concept MatrixType = requires(M A) { A.rows(); A.cols(); A[0, 0]; }; 
+template<typename M> concept ContiguousMatrixType = MatrixType<M> && requires(M A) { A.data(); A.begin(); };   
+
 /*
     `Matrix`.    Contiguous storage, 2D indexing. Dynamic or Fixed size. 
     `SubMatrix`. A submatrix view into a matrix.

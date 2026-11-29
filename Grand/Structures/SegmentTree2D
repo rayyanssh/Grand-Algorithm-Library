@@ -1,0 +1,48 @@
+#pragma once
+#include "Matrix.hpp"
+#include "SegmentTree"
+namespace Grand {
+// 2D Segment Tree, works over a matrix or 2d array.
+// Supports 2D point updates and range queries for any associative operation.
+// Specify the operation and the identity element.
+template<typename T, typename Op>
+struct SegmentTree2D {
+    std::vector<SegmentTree<T, Op>> tree;
+    Op op;
+    T identity; 
+    int n = 0;
+    SegmentTree2D(Op op, T id) : op(op), identity(id) {}
+    SegmentTree2D(const MatrixType auto& A, Op op, T id) : op(op), identity(id) { build(A); }
+    void build(const MatrixType auto& A) {
+        n = A.rows(); int m = A.cols();
+        tree.resize(2 * n, {op, identity});
+        for (int i = n; i < 2*n; i++) 
+            tree[i].build(A.row(i - n));
+        for (int i = n-1; i >= 1; i--) 
+            tree[i].build(views::iota(0, m) | views::transform([&](int j) { 
+                            return op(tree[2*i].get(j), tree[2*i+1].get(j)); 
+                          }));
+    } 
+    // Query the window `m[r1..r2, c1..c2]`.
+    T query(int r1, int r2, int c1, int c2) const {
+        r1+=n; r2+=n;
+        T left = identity; T right = identity;
+        while (r1 <= r2) {
+            if (r1 & 1)     left = op(left, tree[r1++].query(c1, c2));
+            if (!(r2 & 1)) right = op(tree[r2--].query(c1, c2), right);
+            r1 /= 2; r2 /= 2;
+        }
+        return op(left, right);
+    }
+    // Update point `(i, j)`.
+    void update(int i, int j, T val) {
+        i += n;
+        tree[i].update(j, val);
+        for (i /= 2; i > 0; i /= 2)
+            tree[i].update(j, op(tree[2*i].get(j), tree[2*i+1].get(j)));
+    } 
+    const T& get(int i, int j) const { return tree[i + n].get(j); }
+};
+template<MatrixType M, typename Op> 
+SegmentTree2D(const M&, Op) -> SegmentTree2D<typename M::value_type, Op>;   
+}

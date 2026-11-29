@@ -1,0 +1,57 @@
+#pragma once 
+#include <vector>
+#include "MatrixView.hpp"
+#include "Matrix.hpp"
+#include "../Utils.hpp"
+namespace Grand {
+template<typename T, typename Op, typename InvOp>
+struct FenwickTree2D {
+    Matrix<T> tree;
+    MatrixView<T> data;
+    Op op{};
+    InvOp inv_op{};
+    T identity{}; 
+    int n = 0, m = 0;
+    template<ContiguousMatrixType M> requires is_same_v<typename M::value_type, T>
+    FenwickTree2D(M& A) { build(A); }
+
+    void build(ContiguousMatrixType auto& A) {
+        n = A.rows(), m = A.cols();
+        data.rebind(A.data(), n, m);
+        tree.resize(n + 1, m + 1, identity);
+        submatrix(tree, 1, 1, n, m).copy(A);
+        for (int i = 1; i <= n; i++)
+            for (int j = 1; j <= m; j++) {
+                int p = j + (j & -j);
+                if (p <= m) tree[i, p] = op(tree[i, p], tree[i, j]);
+            }
+        for (int i = 1; i <= n; i++) {
+            int p = i + (i & -i);
+            if (p <= n) 
+                for (int j = 1; j <= m; j++)
+                    tree[p, j] = op(tree[p, j], tree[i, j]);
+        }
+    }
+    T prefix(int i, int j) const { int c = j+1;
+        T sum = identity;
+        for (i++; i > 0; i &= i-1) 
+            for (j = c; j > 0; j &= j-1)
+                sum = op(sum, tree[i, j]);
+        return sum;
+    }
+    T query(int r1, int r2, int c1, int c2) const {
+        return inv_op(
+                op(inv_op(prefix(r2, c2), prefix(r2, c1 - 1)), prefix(r1 - 1, c1 - 1)), prefix(r1 - 1, c2));    
+    }
+    void update(int i, int j, T val) { 
+        T delta = inv_op(val, data[i, j]);
+        apply(i, j, delta);
+    }
+    void apply(int i, int j, T delta) {
+        data[i, j] = op(data[i, j], delta);
+        for (i++; i <= n; i += i & -i) 
+            for (j++; j <= m; j += j & -j)
+                tree[i, j] = op(tree[i, j], delta);
+    }
+};
+}
