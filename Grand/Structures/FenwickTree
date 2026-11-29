@@ -27,7 +27,7 @@ struct FenwickTree {
     void build(span<T> nums) {
         int n = nums.size();
         data = nums;
-        tree.assign(n + 1, identity);
+        tree.resize(n + 1, identity);
         rgs::copy(nums, tree.begin() + 1);
         for (int i = 1; i <= n; i++) {
             int p = i + (i & -i);

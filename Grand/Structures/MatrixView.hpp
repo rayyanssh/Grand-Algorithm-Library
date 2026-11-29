@@ -11,7 +11,7 @@ struct MatrixView : MatrixRules<T> {
     constexpr MatrixView() : ptr(nullptr), n(max(0, N)), m(max(0, M)) {}
     constexpr explicit MatrixView(T* p, int r, int c) : ptr(p), n(r), m(c) { assert((N == dynamic || r == N) && (M == dynamic || c == M)); } 
     constexpr explicit MatrixView(T* p) requires (N != dynamic && M != dynamic) : n(N), m(M), ptr(p) {} 
-
+    
     constexpr T& operator[](int k) const { return ptr[k]; }
     constexpr T& operator[](int i, int j) const { return ptr[i * cols() + j]; }
     constexpr span<T>   row(int i) const { return span(&(*this)[i, 0], cols()); }

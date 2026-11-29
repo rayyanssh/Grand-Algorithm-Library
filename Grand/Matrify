@@ -8,7 +8,7 @@ template<typename T> concept NestedType2D = requires(T t) { t[0][0]; size(t); si
 // to a 2D interface supporting `[i,j]` and `rows(), cols()`
 // I found it useful on leetcode problems with a nested vector input representing a matrix, it works with all my functions
 template<NestedType2D G>
-struct Matrify : MatrixRules {
+struct Matrify : MatrixRules<typename G::value_type> {
     G& grid;
     Matrify(G& g) : grid(g) {}
     auto& operator[](int i, int j) const { return grid[i][j]; }
@@ -16,7 +16,7 @@ struct Matrify : MatrixRules {
     constexpr int rows() const { return size(grid); }
     constexpr int cols() const { return size(grid[0]); }
     using value_type = rm_ref<decltype(grid[0][0])>;
-    using MatrixRules::operator=; 
+    using MatrixRules<typename G::value_type>::operator=; 
 };
 
 

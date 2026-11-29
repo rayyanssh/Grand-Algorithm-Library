@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <initializer_list>
 #include <iterator>
+#include <algorithm>
 #include <type_traits>  
 #include <tuple> 
 #include <ranges>
@@ -15,7 +16,7 @@ namespace rgs = std::ranges;
 namespace views = std::views;
 using std::integral, std::floating_point,  std::swap, std::max, std::min, std::move, std::forward,
       std::array, std::span, std::pair, std::tuple, std::make_tuple, std::apply, std::tie, std::to_array,
-      std::make_index_sequence, std::index_sequence,
+      std::make_index_sequence, std::index_sequence, 
       std::countr_zero, std::countl_zero, std::countr_one, std::countl_one, std::popcount, std::has_single_bit, std::bit_ceil, std::bit_floor, std::bit_width,
       std::is_same_v, std::is_const_v, std::is_reference_v, std::conditional_t, std::convertible_to;
 template<typename T> using rm_ref   = std::remove_reference_t<T>;

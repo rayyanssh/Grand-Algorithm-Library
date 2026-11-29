@@ -5,7 +5,9 @@
 #include <ostream>
 #include "../Utils.hpp"  // brings constexpr int dynamic = -1
 namespace Grand {
-template<typename M> concept MatrixType = requires(M A) { A.rows(); A.cols(); A[0, 0]; };   
+template<typename M> concept MatrixType = requires(M A) { A.rows(); A.cols(); A[0, 0]; }; 
+template<typename M> concept ContiguousMatrixType = MatrixType<M> && requires(M A) { A.data(); A.begin(); };   
+
 /*
     `Matrix`.    Contiguous storage, 2D indexing. Dynamic or Fixed size. 
     `SubMatrix`. A submatrix view into a matrix.
@@ -23,26 +25,26 @@ template<typename M> concept MatrixType = requires(M A) { A.rows(); A.cols(); A[
 */
 template<typename T>
 struct MatrixRules {
-    constexpr void copy(this auto& self, const MatrixType auto& other, int n, int m) { assert(n <= self.rows() && m <= self.cols()); assert(n <= other.rows() && m <= other.cols());
+    constexpr void copy(this auto&& self, const MatrixType auto& other, int n, int m) { assert(n <= self.rows() && m <= self.cols()); assert(n <= other.rows() && m <= other.cols());
         for (int i = 0; i < n; i++)
             for (int j = 0; j < m; j++)
                 self[i, j] = other[i, j]; 
     } 
-    constexpr void fill(this auto& self, int n, int m, T val) {                     assert(n <= self.rows() && m <= self.cols());
+    constexpr void fill(this auto&& self, int n, int m, T val) {                     assert(n <= self.rows() && m <= self.cols());
         for (int i = 0; i < n; i++)
             for (int j = 0; j < m; j++)
                 self[i, j] = val;
     }
-    constexpr void fill(this auto& self, T val) { 
+    constexpr void fill(this auto&& self, T val) { 
         self.fill(self.rows(), self.cols(), val); 
     }
     // Assignment operator=(MatrixType other) copies the elements of the other matrix to this.
-    constexpr auto& operator=(this auto& self, const MatrixType auto& other) { assert(other.rows() == self.rows() && other.cols() == self.cols());
+    constexpr auto& operator=(this auto&& self, const MatrixType auto& other) { assert(other.rows() == self.rows() && other.cols() == self.cols());
         self.copy(other, other.rows(), other.cols()); 
         return self;
     }
     // Assignment operator=(val) fills the matrix with a value.
-    constexpr auto& operator=(this auto& self, T val) requires Number<T> { 
+    constexpr auto& operator=(this auto&& self, T val) requires Number<T> { 
         self.fill(self.rows(), self.cols(), val); 
         return self;
     }

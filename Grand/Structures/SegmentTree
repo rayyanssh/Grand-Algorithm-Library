@@ -12,6 +12,7 @@ struct SegmentTree {
     Op op;
     T identity;
     int n = 0;
+    SegmentTree() = default;
     SegmentTree(Op f, T id) : op(f), identity(id) {}
     SegmentTree(SizedRange auto&& nums, Op f, T id) : op(f), identity(id) { build(nums); }
 
@@ -40,6 +41,7 @@ struct SegmentTree {
         for (i /= 2; i > 0; i /= 2)
             tree[i] = op(tree[2*i], tree[2*i + 1]); 
     }
+    const T& get(int i) const { return tree[i + n]; }
 };
 
 }
